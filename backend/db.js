@@ -39,6 +39,7 @@ function initDatabase() {
       headline TEXT NOT NULL,
       bio TEXT NOT NULL,
       email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '6374790019',
       photo_url TEXT NOT NULL,
       location TEXT NOT NULL,
       socials_json TEXT NOT NULL
@@ -109,8 +110,20 @@ function initDatabase() {
     );
   `);
 
+  ensureProfileMigrations();
   seedDefaultUser();
   seedPortfolioData();
+}
+
+function ensureProfileMigrations() {
+  const columns = db.prepare('PRAGMA table_info(portfolio_profile)').all();
+  const hasPhone = columns.some((col) => col.name === 'phone');
+  if (!hasPhone) {
+    db.exec("ALTER TABLE portfolio_profile ADD COLUMN phone TEXT NOT NULL DEFAULT '6374790019'");
+  }
+  db.prepare(
+    "UPDATE portfolio_profile SET location = 'Chennai, Tamil Nadu, India' WHERE location LIKE '%Kattankulathur%'"
+  ).run();
 }
 
 function seedDefaultUser() {
@@ -130,15 +143,16 @@ function seedPortfolioData() {
   }
 
   db.prepare(
-    `INSERT INTO portfolio_profile (full_name, headline, bio, email, photo_url, location, socials_json)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO portfolio_profile (full_name, headline, bio, email, phone, photo_url, location, socials_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).run(
     'NITIN KUMAR M V',
     'B.E. Computer Science & Engineering • Cybersecurity & Full-Stack Developer',
     'Passionate Computer Science Engineering student at St. Joseph’s Institute Of Technology specializing in Cybersecurity (VAPT, Network Traffic Analysis, OWASP Top 10, MITRE ATT&CK), Machine Learning-driven threat detection, and Full-Stack Software Development with React, Spring Boot, Python, and SQL/NoSQL databases.',
     'm.v.nitinkumar2005@gmail.com',
+    '6374790019',
     '/images/nitin-profile.jpg',
-    'Chennai / Kattankulathur, Tamil Nadu, India',
+    'Chennai, Tamil Nadu, India',
     JSON.stringify([
       { label: 'Email', value: 'm.v.nitinkumar2005@gmail.com', href: 'mailto:m.v.nitinkumar2005@gmail.com', color: 'rose' },
       { label: 'LinkedIn', value: 'LinkedIn', href: 'https://www.linkedin.com', color: 'sky' },

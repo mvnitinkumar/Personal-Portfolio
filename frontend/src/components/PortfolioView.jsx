@@ -10,6 +10,8 @@ import {
   Award,
   Trophy,
   Mail,
+  Phone,
+  MessageSquare,
   MapPin,
   ExternalLink,
   LogOut,
@@ -137,6 +139,7 @@ export default function PortfolioView({ user, portfolio, onLogout }) {
             <a className="nav-link" href="#certifications">Certifications</a>
             <a className="nav-link" href="#achievements">Achievements</a>
             <a className="nav-link" href="#contact">Contact</a>
+            <a className="nav-link" href="#messages">Messages</a>
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
@@ -197,6 +200,10 @@ export default function PortfolioView({ user, portfolio, onLogout }) {
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#38bdf8' }}>
                 <Mail size={15} />
                 {profile.email}
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#fbbf24' }}>
+                <Phone size={15} />
+                {profile.phone || '6374790019'}
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#34d399' }}>
                 <MapPin size={15} />
@@ -495,17 +502,90 @@ export default function PortfolioView({ user, portfolio, onLogout }) {
           </div>
         </section>
 
-        {/* CONTACT & DATABASE GUESTBOOK SECTION */}
+        {/* CONTACT DETAILS SECTION */}
         <section id="contact" className="section-block">
           <div className="section-header">
             <div className="section-title-wrap accent-sky">
               <div className="section-icon-box">
-                <Mail size={22} />
+                <Phone size={22} />
               </div>
               <div>
-                <h2 className="section-title rainbow-text">Connect & Message Board</h2>
+                <h2 className="section-title rainbow-text">Contact Details</h2>
                 <p style={{ color: '#94a3b8', fontSize: '0.88rem' }}>
-                  Messages are persisted via REST API into the SQLite database
+                  Reach out directly by email or phone
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid-3">
+            <article className="colorful-card accent-rose">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem', color: 'var(--accent)' }}>
+                <Mail size={20} />
+                <span style={{ fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Email
+                </span>
+              </div>
+              <a
+                href={`mailto:${profile.email}`}
+                style={{
+                  color: '#ffffff',
+                  fontSize: '1.05rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {profile.email}
+              </a>
+            </article>
+
+            <article className="colorful-card accent-emerald">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem', color: 'var(--accent)' }}>
+                <Phone size={20} />
+                <span style={{ fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Phone Number
+                </span>
+              </div>
+              <a
+                href={`tel:${profile.phone || '6374790019'}`}
+                style={{
+                  color: '#ffffff',
+                  fontSize: '1.15rem',
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                  letterSpacing: '0.03em',
+                }}
+              >
+                {profile.phone || '6374790019'}
+              </a>
+            </article>
+
+            <article className="colorful-card accent-sky">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem', color: 'var(--accent)' }}>
+                <MapPin size={20} />
+                <span style={{ fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Location
+                </span>
+              </div>
+              <p style={{ color: '#ffffff', fontSize: '1.05rem', fontWeight: 700 }}>
+                {profile.location}
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* SEPARATE MESSAGE BOARD SECTION */}
+        <section id="messages" className="section-block">
+          <div className="section-header">
+            <div className="section-title-wrap accent-cyan">
+              <div className="section-icon-box">
+                <MessageSquare size={22} />
+              </div>
+              <div>
+                <h2 className="section-title rainbow-text">Message Board</h2>
+                <p style={{ color: '#94a3b8', fontSize: '0.88rem' }}>
+                  Send a message — saved via REST API into the SQLite database
                 </p>
               </div>
             </div>

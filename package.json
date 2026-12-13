@@ -1,0 +1,13 @@
+{
+  "name": "nitin-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack colorful portfolio for Nitin Kumar M V",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix backend",
+    "start": "node backend/server.js"
+  }
+}

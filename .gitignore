@@ -1,0 +1,7 @@
+node_modules/
+frontend/dist/
+database/*.db
+database/.jwt_secret
+.env
+.DS_Store
+*.log

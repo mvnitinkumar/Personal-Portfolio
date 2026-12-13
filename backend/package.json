@@ -1,0 +1,17 @@
+{
+  "name": "nitin-portfolio-backend",
+  "version": "1.0.0",
+  "description": "Backend REST API and SQLite database layer for Nitin Kumar M V Portfolio",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

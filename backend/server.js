@@ -29,6 +29,79 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+function buildAuthResponse(user, message) {
+  const token = createToken({
+    sub: user.id,
+    username: user.username,
+    email: user.email,
+    fullName: user.full_name,
+    role: user.role,
+  });
+
+  return {
+    message,
+    token,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      fullName: user.full_name,
+      role: user.role,
+    },
+  };
+}
+
+// Sign Up endpoint
+app.post('/api/auth/signup', (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const fullName = String(req.body?.fullName || '').trim();
+  const password = String(req.body?.password || '');
+
+  if (!username || !email || !fullName || !password) {
+    return res.status(400).json({ error: 'Full name, username, email, and password are required.' });
+  }
+
+  if (username.length < 3 || !/^[a-zA-Z0-9_.-]+$/.test(username)) {
+    return res.status(400).json({
+      error: 'Username must be at least 3 characters (letters, numbers, _, ., - only).',
+    });
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  if (password.length < 4) {
+    return res.status(400).json({ error: 'Password must be at least 4 characters long.' });
+  }
+
+  const existing = db
+    .prepare('SELECT id, username, email FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)')
+    .get(username, email);
+
+  if (existing) {
+    if (existing.username.toLowerCase() === username.toLowerCase()) {
+      return res.status(409).json({ error: 'That username is already taken. Please choose another or sign in.' });
+    }
+    return res.status(409).json({ error: 'An account with that email already exists. Please sign in.' });
+  }
+
+  const passwordHash = hashPassword(password);
+  const result = db
+    .prepare(
+      `INSERT INTO users (username, password_hash, email, full_name, role)
+       VALUES (?, ?, ?, ?, 'visitor')`
+    )
+    .run(username, passwordHash, email, fullName);
+
+  const createdUser = db
+    .prepare('SELECT id, username, email, full_name, role FROM users WHERE id = ?')
+    .get(result.lastInsertRowid);
+
+  res.status(201).json(buildAuthResponse(createdUser, 'Account created successfully'));
+});
+
 // Login endpoint
 app.post('/api/auth/login', (req, res) => {
   const username = String(req.body?.username || '').trim();
@@ -46,25 +119,7 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(401).json({ error: 'Invalid username or password.' });
   }
 
-  const token = createToken({
-    sub: user.id,
-    username: user.username,
-    email: user.email,
-    fullName: user.full_name,
-    role: user.role,
-  });
-
-  res.json({
-    message: 'Login successful',
-    token,
-    user: {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      fullName: user.full_name,
-      role: user.role,
-    },
-  });
+  res.json(buildAuthResponse(user, 'Login successful'));
 });
 
 // Step 1 of Forgot Password: verify username + registered email and generate a reset code in SQLite

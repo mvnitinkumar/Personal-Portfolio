@@ -42,6 +42,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     }),
+  signup: (username, email, fullName, password) =>
+    apiRequest('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ username, email, fullName, password }),
+    }),
   forgotPassword: (username, email) =>
     apiRequest('/auth/forgot-password', {
       method: 'POST',

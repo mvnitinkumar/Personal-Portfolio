@@ -11,14 +11,22 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  UserPlus,
+  LogIn,
+  BadgeCheck,
 } from 'lucide-react';
 import { api } from '../api';
 
 export default function AuthGate({ onLoginSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'forgot' | 'reset'
+  const [mode, setMode] = useState('login'); // 'login' | 'signup' | 'forgot' | 'reset'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+
+  // Sign Up state
+  const [fullName, setFullName] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
 
   // Forgot / Reset state
   const [resetEmail, setResetEmail] = useState('');
@@ -36,12 +44,36 @@ export default function AuthGate({ onLoginSuccess }) {
     setSuccessMsg('');
   };
 
+  const switchMode = (nextMode) => {
+    clearFeedback();
+    setShowPassword(false);
+    setMode(nextMode);
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     clearFeedback();
     setLoading(true);
     try {
       const data = await api.login(username, password);
+      onLoginSuccess(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSignup = async (e) => {
+    e.preventDefault();
+    clearFeedback();
+    if (password !== signupConfirmPassword) {
+      setError('Password and confirmation do not match.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await api.signup(username, signupEmail, fullName, password);
       onLoginSuccess(data);
     } catch (err) {
       setError(err.message);
@@ -90,6 +122,8 @@ export default function AuthGate({ onLoginSuccess }) {
     }
   };
 
+  const showTabs = mode === 'login' || mode === 'signup';
+
   return (
     <div className="auth-shell">
       <div className="auth-card fade-in-up">
@@ -97,7 +131,7 @@ export default function AuthGate({ onLoginSuccess }) {
           <img src="/images/nitin-profile.jpg" alt="Nitin Kumar M V" />
         </div>
 
-        <div style={{ textAlign: 'center', marginBottom: '1.45rem' }}>
+        <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
           <span className="accent-pill accent-cyan" style={{ marginBottom: '0.65rem' }}>
             <ShieldCheck size={14} />
             Secured Portfolio Access
@@ -107,10 +141,87 @@ export default function AuthGate({ onLoginSuccess }) {
           </h1>
           <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '0.25rem' }}>
             {mode === 'login' && 'Sign in to unlock Nitin’s interactive portfolio'}
+            {mode === 'signup' && 'Create a new account to explore the portfolio'}
             {mode === 'forgot' && 'Verify your account to reset your password'}
             {mode === 'reset' && 'Set a new password stored securely in SQLite'}
           </p>
         </div>
+
+        {showTabs && (
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: '0.45rem',
+              padding: '0.35rem',
+              borderRadius: '14px',
+              background: 'rgba(9, 13, 26, 0.72)',
+              border: '1px solid rgba(148, 163, 184, 0.2)',
+              marginBottom: '1.25rem',
+            }}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              onClick={() => switchMode('login')}
+              style={{
+                border: 'none',
+                borderRadius: '10px',
+                padding: '0.62rem 0.9rem',
+                fontFamily: 'Outfit, sans-serif',
+                fontWeight: 700,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.45rem',
+                transition: 'all 0.2s ease',
+                background:
+                  mode === 'login'
+                    ? 'linear-gradient(90deg, rgba(34, 211, 238, 0.24), rgba(167, 139, 250, 0.28))'
+                    : 'transparent',
+                color: mode === 'login' ? '#ffffff' : '#94a3b8',
+                boxShadow: mode === 'login' ? 'inset 0 0 0 1px rgba(34, 211, 238, 0.45)' : 'none',
+              }}
+            >
+              <LogIn size={16} />
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
+              onClick={() => switchMode('signup')}
+              style={{
+                border: 'none',
+                borderRadius: '10px',
+                padding: '0.62rem 0.9rem',
+                fontFamily: 'Outfit, sans-serif',
+                fontWeight: 700,
+                fontSize: '0.92rem',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.45rem',
+                transition: 'all 0.2s ease',
+                background:
+                  mode === 'signup'
+                    ? 'linear-gradient(90deg, rgba(232, 121, 249, 0.24), rgba(251, 191, 36, 0.24))'
+                    : 'transparent',
+                color: mode === 'signup' ? '#ffffff' : '#94a3b8',
+                boxShadow: mode === 'signup' ? 'inset 0 0 0 1px rgba(232, 121, 249, 0.45)' : 'none',
+              }}
+            >
+              <UserPlus size={16} />
+              Sign Up
+            </button>
+          </div>
+        )}
 
         {error && (
           <div
@@ -213,10 +324,7 @@ export default function AuthGate({ onLoginSuccess }) {
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.15rem' }}>
               <button
                 type="button"
-                onClick={() => {
-                  clearFeedback();
-                  setMode('forgot');
-                }}
+                onClick={() => switchMode('forgot')}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -234,6 +342,161 @@ export default function AuthGate({ onLoginSuccess }) {
               <Sparkles size={18} />
               {loading ? 'Authenticating...' : 'Sign In to Portfolio'}
             </button>
+
+            <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.86rem', color: '#94a3b8' }}>
+              New here?{' '}
+              <button
+                type="button"
+                onClick={() => switchMode('signup')}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#e879f9',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Create an account
+              </button>
+            </p>
+          </form>
+        )}
+
+        {mode === 'signup' && (
+          <form onSubmit={handleSignup}>
+            <div className="input-group">
+              <label className="input-label" htmlFor="signup-fullname">
+                Full Name
+              </label>
+              <div className="input-wrap">
+                <BadgeCheck size={17} className="input-icon" />
+                <input
+                  id="signup-fullname"
+                  type="text"
+                  className="text-input with-icon"
+                  placeholder="Enter your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label" htmlFor="signup-username">
+                Username
+              </label>
+              <div className="input-wrap">
+                <User size={17} className="input-icon" />
+                <input
+                  id="signup-username"
+                  type="text"
+                  className="text-input with-icon"
+                  placeholder="Choose a username (min 3 chars)"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label" htmlFor="signup-email">
+                Email Address
+              </label>
+              <div className="input-wrap">
+                <Mail size={17} className="input-icon" />
+                <input
+                  id="signup-email"
+                  type="email"
+                  className="text-input with-icon"
+                  placeholder="you@example.com"
+                  value={signupEmail}
+                  onChange={(e) => setSignupEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label" htmlFor="signup-password">
+                Password
+              </label>
+              <div className="input-wrap">
+                <Lock size={17} className="input-icon" />
+                <input
+                  id="signup-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="text-input with-icon with-action"
+                  placeholder="Create password (min 4 chars)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: '0.75rem',
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#94a3b8',
+                    cursor: 'pointer',
+                    display: 'grid',
+                    placeItems: 'center',
+                  }}
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <div className="input-group">
+              <label className="input-label" htmlFor="signup-confirm-password">
+                Confirm Password
+              </label>
+              <div className="input-wrap">
+                <Lock size={17} className="input-icon" />
+                <input
+                  id="signup-confirm-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="text-input with-icon"
+                  placeholder="Confirm password"
+                  value={signupConfirmPassword}
+                  onChange={(e) => setSignupConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="btn-primary-gradient" disabled={loading}>
+              <UserPlus size={18} />
+              {loading ? 'Creating Account...' : 'Sign Up & Open Portfolio'}
+            </button>
+
+            <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.86rem', color: '#94a3b8' }}>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: '#22d3ee',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Sign In
+              </button>
+            </p>
           </form>
         )}
 
@@ -284,10 +547,7 @@ export default function AuthGate({ onLoginSuccess }) {
               <button
                 type="button"
                 className="btn-ghost"
-                onClick={() => {
-                  clearFeedback();
-                  setMode('login');
-                }}
+                onClick={() => switchMode('login')}
               >
                 <ArrowLeft size={15} />
                 Back to Sign In
@@ -381,10 +641,7 @@ export default function AuthGate({ onLoginSuccess }) {
               <button
                 type="button"
                 className="btn-ghost"
-                onClick={() => {
-                  clearFeedback();
-                  setMode('login');
-                }}
+                onClick={() => switchMode('login')}
               >
                 <ArrowLeft size={15} />
                 Back to Sign In
